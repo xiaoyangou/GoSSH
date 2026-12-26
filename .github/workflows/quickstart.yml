@@ -1,0 +1,39 @@
+name: Fresh install
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'quickstart/install.py'
+      - '.github/workflows/quickstart.yml'
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify both release downloads
+        run: |
+          python3 -I quickstart/install.py --verify-only --arch arm64
+          python3 -I quickstart/install.py --verify-only --arch amd64
+      - name: Install on this disposable runner and verify local MCP discovery
+        run: |
+          set -euo pipefail
+          command=(sudo python3 -I quickstart/install.py --domain ssh.gossh.test)
+          "${command[@]}"
+          test ! -e /etc/cloudssh
+          "${command[@]}" --install
+          systemctl is-active cloudssh.service
+          systemctl is-enabled cloudssh.service
+          sudo test -s /root/gossh-initial-password
+          test "$(sudo stat -c '%U:%a' /root/gossh-initial-password)" = root:600
+          test "$(sudo stat -c '%U:%a' /etc/cloudssh/secrets/master.key)" = cloudssh:600
+          test "$(ps -o user= -p "$(systemctl show -p MainPID --value cloudssh.service)" | xargs)" = cloudssh
+          before=$(systemctl show -p MainPID --value cloudssh.service)
+          if "${command[@]}" --install; then exit 1; fi
+          test "$(systemctl show -p MainPID --value cloudssh.service)" = "$before"
+          test "$(curl -sS -o /dev/null -w '%{http_code}' -H 'Host: ssh.gossh.test' -H 'X-Forwarded-Proto: https' http://127.0.0.1:8443/mcp)" = 401
