@@ -98,9 +98,11 @@ Alpine 请先以 root 执行 `apk add bash coreutils musl-utils ca-certificates 
 
 ```bash
 arch=amd64
-pkg=GoSSH-1.0.3-linux-$arch
+v=1.0.3
+pkg=GoSSH-$v-linux-$arch
 file=$pkg.tar.gz
-sha256sum -c "$file.sha256" &&
+sha256sum -c \
+  "$file.sha256" &&
   tar -xzf "$file" &&
   cd "$pkg" &&
   sha256sum -c SHA256SUMS
@@ -108,15 +110,20 @@ sha256sum -c "$file.sha256" &&
 
 ### 2. 设置域名和管理员密码
 
-两次校验都通过后，在解压目录内以 root 执行。编辑配置时，将 `public_url` 设为实际访问地址，例如 `https://ssh.example.com`，不要带路径。初始化时输入两次至少 12 字节的密码。
+两次校验都通过后，在解压目录内以 root 执行安装命令。
 
 ```bash
-./deploy/install.sh --no-start
-vi /etc/cloudssh/config.json
-su -s /bin/sh cloudssh -c \
-  '/usr/local/bin/gossh init'
-/usr/local/bin/gossh \
-  check -listen
+./deploy/install.sh \
+  --no-start
+```
+
+编辑 `/etc/cloudssh/config.json`，将 `public_url` 设为实际访问地址，例如 `https://ssh.example.com`，不要带路径。再初始化管理员，按提示输入两次至少 12 字节的密码。
+
+```bash
+gossh=/usr/local/bin/gossh
+su -s /bin/sh cloudssh \
+  -c "$gossh init"
+"$gossh" check -listen
 ```
 
 ### 3. 配置反向代理并启动
@@ -133,7 +140,8 @@ systemctl enable --now \
 **Alpine OpenRC**
 
 ```bash
-rc-update add cloudssh default
+rc-update add cloudssh \
+  default
 rc-service cloudssh start
 ```
 

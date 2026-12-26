@@ -6,7 +6,7 @@
   </picture>
 </p>
 
-<p align="center"><strong>A self-hosted SSH and MCP gateway</strong></p>
+<p align="center"><strong>Self-hosted SSH and MCP gateway</strong></p>
 
 <p align="center">
   <a href="#ai-deploy"><img src=".github/images/deploy-en.svg" height="38" alt="Deploy with AI"></a>&nbsp;&nbsp;
@@ -56,18 +56,19 @@ In this example, System Monitor can list the Tokyo host and read files there. De
 Prepare a Linux server and a domain for HTTPS. Copy this prompt into an assistant that **already has shell access to the target**. Keep passwords and private keys out of the conversation.
 
 ```text
-Deploy GoSSH 1.0.3 on Linux.
-Follow this guide on GitHub
+Install GoSSH 1.0.3.
+Follow this GitHub guide
 xiaoyangou/GoSSH @ 5f70139
 quickstart/AI-DEPLOY.md
 
-Confirm host, domain and proxy.
-Verify checksums. Stop if an
-installation already exists.
-Never read or send passwords.
-Return the login and MCP URLs.
-Report local health, HTTPS and
-MCP discovery separately.
+Confirm the host, domain
+and proxy. Stop if GoSSH
+is already installed.
+Verify checksums. Never
+read or send passwords.
+Share login and MCP URLs.
+Check local health, HTTPS
+and MCP separately.
 ```
 
 [Deployment guide in Chinese](https://github.com/xiaoyangou/GoSSH/blob/5f70139ba1bd2e49b2f513b20bb30a694e236ba8/quickstart/AI-DEPLOY.md) · [Installer](quickstart/install.py) · [Linux smoke test](https://github.com/xiaoyangou/GoSSH/actions/workflows/quickstart.yml)
@@ -97,9 +98,11 @@ Alpine users should first run `apk add bash coreutils musl-utils ca-certificates
 
 ```bash
 arch=amd64
-pkg=GoSSH-1.0.3-linux-$arch
+v=1.0.3
+pkg=GoSSH-$v-linux-$arch
 file=$pkg.tar.gz
-sha256sum -c "$file.sha256" &&
+sha256sum -c \
+  "$file.sha256" &&
   tar -xzf "$file" &&
   cd "$pkg" &&
   sha256sum -c SHA256SUMS
@@ -107,15 +110,20 @@ sha256sum -c "$file.sha256" &&
 
 ### 2. Configure the domain and administrator
 
-After both checks pass, run these commands as root in the extracted directory. Set `public_url` to your HTTPS origin without a path, such as `https://ssh.example.com`. Choose a password of at least 12 bytes.
+After both checks pass, install as root in the extracted directory.
 
 ```bash
-./deploy/install.sh --no-start
-vi /etc/cloudssh/config.json
-su -s /bin/sh cloudssh -c \
-  '/usr/local/bin/gossh init'
-/usr/local/bin/gossh \
-  check -listen
+./deploy/install.sh \
+  --no-start
+```
+
+Edit `/etc/cloudssh/config.json`. Set `public_url` to your HTTPS origin without a path, such as `https://ssh.example.com`. Initialize the administrator and enter a password of at least 12 bytes when prompted.
+
+```bash
+gossh=/usr/local/bin/gossh
+su -s /bin/sh cloudssh \
+  -c "$gossh init"
+"$gossh" check -listen
 ```
 
 ### 3. Enable HTTPS and start the service
@@ -132,7 +140,8 @@ systemctl enable --now \
 **Alpine OpenRC**
 
 ```bash
-rc-update add cloudssh default
+rc-update add cloudssh \
+  default
 rc-service cloudssh start
 ```
 
@@ -161,9 +170,10 @@ Web sign-in and MCP authorization are independent. Start with a single test host
 3. Send this prompt and verify that only your chosen host appears.
 
 ```text
-Use the GoSSH hosts tool to
-list authorized host names.
-Do not connect or run commands.
+Use the GoSSH hosts tool.
+List only the names of
+authorized hosts. Do not
+connect or run commands.
 ```
 
 <details>
