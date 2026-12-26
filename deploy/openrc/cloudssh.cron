@@ -1,0 +1,1 @@
+*/5 * * * * /usr/bin/flock -n /run/cloudssh-retention.lock /usr/bin/python3 -I /usr/local/libexec/cloudssh-retention.py --apply >>/var/log/cloudssh-retention.log 2>&1 # gossh-archive-managed

@@ -1,0 +1,54 @@
+[Unit]
+Description=GoSSH persistent SSH and MCP gateway
+Documentation=file:/opt/cloudssh/current/docs/install.md
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=60
+StartLimitBurst=5
+
+[Service]
+Type=simple
+User=cloudssh
+Group=cloudssh
+WorkingDirectory=/var/lib/cloudssh
+ExecStart=/opt/cloudssh/current/cloudssh serve -config /etc/cloudssh/config.json
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=30
+KillSignal=SIGTERM
+KillMode=mixed
+UMask=0077
+StateDirectory=cloudssh
+StateDirectoryMode=0700
+RuntimeDirectory=cloudssh
+RuntimeDirectoryMode=0700
+Environment=GOMEMLIMIT=24MiB
+Environment=GOGC=100
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+ProtectProc=invisible
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+RestrictNamespaces=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+LockPersonality=true
+MemoryDenyWriteExecute=true
+SystemCallArchitectures=native
+CapabilityBoundingSet=
+AmbientCapabilities=
+ReadWritePaths=/var/lib/cloudssh /etc/cloudssh/secrets
+ReadOnlyPaths=/etc/cloudssh/config.json
+LimitNOFILE=4096
+TasksMax=128
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,19 @@
+GoSSH
+
+This distribution contains an independently implemented Go SSH gateway and a
+browser workspace adapted from selected parts of CloudSSH.
+
+Original CloudSSH: TanXin (@newbietan)
+https://github.com/newbietan/CloudSSH
+Reference commit: f0e78cc35583929f927c5b32d1fb4021e737cd57 (v2.14.2)
+
+The complete unmodified original NOTICE is in LICENSES/upstream/NOTICE and its
+Apache-2.0 LICENSE is in LICENSES/upstream/LICENSE. See docs/upstream.md for
+exact reused files, modifications and functional differences. Cloudflare
+Workers, Durable Objects, the TypeScript SSH stack and the built-in AI Agent
+are not part of this production runtime.
+
+Third-party dependencies retain their licenses in LICENSES/ and in vendor/ in the source archive.
+The local pkg/sftp extension is documented in docs/sftp-patch.md.
+Go standard library license: LICENSES/Go-LICENSE.
+GoSSH implementation: distributed under Apache License 2.0.

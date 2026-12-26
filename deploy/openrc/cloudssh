@@ -1,0 +1,21 @@
+#!/sbin/openrc-run
+description="GoSSH web and MCP gateway"
+supervisor=supervise-daemon
+command=/opt/cloudssh/current/cloudssh
+command_args="serve -config /etc/cloudssh/config.json"
+command_user="cloudssh:cloudssh"
+directory=/var/lib/cloudssh
+pidfile=/run/cloudssh.pid
+respawn_delay=3
+respawn_max=5
+respawn_period=60
+output_log=/var/log/cloudssh.log
+error_log=/var/log/cloudssh.log
+export GOMEMLIMIT=24MiB GOGC=100
+depend() {
+  need net
+  after firewall
+}
+start_pre() {
+  checkpath --file --mode 0640 --owner cloudssh:cloudssh /var/log/cloudssh.log
+}

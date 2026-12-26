@@ -1,0 +1,12 @@
+ssh.example.com {
+    # Example only. Replace the hostname and review TLS settings before use.
+    request_body {
+        max_size 64GB
+    }
+    reverse_proxy 127.0.0.1:8443 {
+        header_up X-Forwarded-For {remote_host}
+        flush_interval -1
+    }
+    header Referrer-Policy no-referrer
+    # Do not enable URI logging: file capabilities and OAuth codes are secret.
+}

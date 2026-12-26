@@ -1,0 +1,13 @@
+/bin/
+/dist/
+/data/
+/tmp/
+/web/node_modules/
+/tests/results/
+*.test
+__pycache__/
+*.pyc
+/tests/reports/
+/web/tests/results/
+/web/build-meta.json
+.DS_Store

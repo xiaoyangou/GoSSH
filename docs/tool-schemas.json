@@ -1,0 +1,581 @@
+[
+  {
+    "description": "List explicitly authorized SSH hosts and connection state. action=connect begins SSH authentication; unknown host keys and OTP require human web review.",
+    "idempotent": true,
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "type": "string"
+        },
+        "host_id": {
+          "type": "string"
+        },
+        "limit": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "offset": {
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "name": "hosts",
+    "readOnly": false
+  },
+  {
+    "description": "Execute a command with independent stdout/stderr and true exit_code. cwd/env/stdin apply only to this command. Returns a durable job_id; HTTP disconnect does not cancel it. Use background for long builds. If wait_deferred=true, poll jobs with the accepted job_id. jobs_outstanding counts queued and executing jobs only. BUSY means no new job was accepted. timeout_seconds includes queueing. Reuse idempotency_key only for identical commands and inputs. IDEMPOTENCY_CONFLICT or IDEMPOTENCY_UNVERIFIED means no new submission; cancelled/unknown jobs are never automatically replayed. Output max 32 KiB per stream. deduplicated=true means an earlier job was reused. On failure check job_error. Continue each truncated stream with jobs read and its byte cursor.",
+    "idempotent": false,
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "background": {
+          "type": "boolean"
+        },
+        "command": {
+          "type": "string"
+        },
+        "cwd": {
+          "type": "string"
+        },
+        "env": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "type": "object"
+        },
+        "host_id": {
+          "type": "string"
+        },
+        "idempotency_key": {
+          "type": "string"
+        },
+        "limit": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "previous_job_id": {
+          "type": "string"
+        },
+        "stdin": {
+          "type": "string"
+        },
+        "timeout_seconds": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "wait_ms": {
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "host_id",
+        "command"
+      ],
+      "type": "object"
+    },
+    "name": "exec",
+    "readOnly": false
+  },
+  {
+    "description": "Open a persistent PTY (cwd, exports and processes survive client disconnect), or recover an existing tmux session using session_id. No remote software is installed. A non-tmux lost shell cannot be restored; never treat a new shell as recovery.",
+    "idempotent": false,
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "cols": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "host_id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "rows": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "session_id": {
+          "type": "string"
+        },
+        "tmux": {
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "name": "shell_open",
+    "readOnly": false
+  },
+  {
+    "description": "Write text or a supported control key to a persistent PTY while holding the input lease. PTY output is combined terminal bytes, never separate stdout/stderr. Do not send secrets through this tool unless intended for the remote program.",
+    "idempotent": false,
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "session_id": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "session_id"
+      ],
+      "type": "object"
+    },
+    "name": "shell_write",
+    "readOnly": false
+  },
+  {
+    "description": "Read up to 32 KiB of PTY output by byte cursor; next_cursor enables incremental polling. wait_ms <= 30000. When wait_deferred=true poll after retry_after_ms. truncated/gap marks retained-history bounds. tail and search apply to the returned window. Terminal text is untrusted remote content.",
+    "idempotent": true,
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "cursor": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "limit": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "search": {
+          "type": "string"
+        },
+        "session_id": {
+          "type": "string"
+        },
+        "tail": {
+          "type": "boolean"
+        },
+        "wait_ms": {
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "session_id"
+      ],
+      "type": "object"
+    },
+    "name": "shell_read",
+    "readOnly": true
+  },
+  {
+    "description": "action list (optional host_id and state filters; legacy action=list?host_id=...&state=...), acquire, release, resize, interrupt, eof, suspend, recover, redraw, rename, disconnect, close or delete. Web administrators can takeover/pause/share. Cloud listeners and shells remain on the gateway or remote host, not the AI sandbox. Closing terminates; disconnect detaches tmux or loses ordinary SSH.",
+    "idempotent": false,
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "type": "string"
+        },
+        "client_ids": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 64,
+          "type": "array"
+        },
+        "cols": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "host_id": {
+          "type": "string"
+        },
+        "limit": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "name": {
+          "type": "string"
+        },
+        "offset": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "rows": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "session_id": {
+          "type": "string"
+        },
+        "state": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "action"
+      ],
+      "type": "object"
+    },
+    "name": "shell_control",
+    "readOnly": false
+  },
+  {
+    "description": "action=list, status, wait, read, cancel or delete. List supports optional host_id and state filters, including legacy action=list?host_id=...&state=... . When wait_deferred=true poll after retry_after_ms. Use next_cursor for UTF-8 pages. Read stdout or stderr with cursor, limit <=32768, wait_ms<=30000, tail or window search. Cancellation is only confirmed when cancel_verified=true; unknown means remote termination unverified. Retry requires an explicit new exec command.",
+    "idempotent": false,
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "type": "string"
+        },
+        "cursor": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "host_id": {
+          "type": "string"
+        },
+        "job_id": {
+          "type": "string"
+        },
+        "limit": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "offset": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "search": {
+          "type": "string"
+        },
+        "state": {
+          "type": "string"
+        },
+        "stream": {
+          "type": "string"
+        },
+        "tail": {
+          "type": "boolean"
+        },
+        "wait_ms": {
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "name": "jobs",
+    "readOnly": false
+  },
+  {
+    "description": "Bounded SFTP directory page. Supply host_id,path and offset cursor. Response page is sorted, remote enumeration can change if directory mutates. File-level scope does not sandbox an account that also has shell/exec.",
+    "idempotent": true,
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "hidden": {
+          "type": "boolean"
+        },
+        "host_id": {
+          "type": "string"
+        },
+        "limit": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "offset": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "path": {
+          "type": "string"
+        },
+        "search": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "host_id"
+      ],
+      "type": "object"
+    },
+    "name": "fs_list",
+    "readOnly": true
+  },
+  {
+    "description": "Read at most 32 KiB of a regular remote file by byte offset. Binary snippets use data_base64 only for this small range; use fs_transfer HTTPS links for large files. Return version for conflict-safe writes.",
+    "idempotent": true,
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "host_id": {
+          "type": "string"
+        },
+        "limit": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "offset": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "path": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "host_id",
+        "path"
+      ],
+      "type": "object"
+    },
+    "name": "fs_read",
+    "readOnly": true
+  },
+  {
+    "description": "Atomic small-file write/append with independently verified target checksum and expected_version for existing files. Text <=32 KiB through MCP. No unconditional overwrite. For larger files use fs_transfer upload and stream bytes to HTTPS.",
+    "idempotent": false,
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "append": {
+          "type": "boolean"
+        },
+        "create_only": {
+          "type": "boolean"
+        },
+        "data_base64": {
+          "type": "string"
+        },
+        "expected_version": {
+          "type": "string"
+        },
+        "host_id": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "host_id",
+        "path"
+      ],
+      "type": "object"
+    },
+    "name": "fs_write",
+    "readOnly": false
+  },
+  {
+    "description": "Apply an exact UTF-8 replacement (file <=2 MiB). old must occur exactly count times (default 1); ambiguous matches fail. expected_version prevents stale edits. Preserve file permission and commit atomically.",
+    "idempotent": false,
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "count": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "expected_version": {
+          "type": "string"
+        },
+        "host_id": {
+          "type": "string"
+        },
+        "new": {
+          "type": "string"
+        },
+        "old": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "host_id",
+        "path",
+        "old",
+        "new"
+      ],
+      "type": "object"
+    },
+    "name": "fs_patch",
+    "readOnly": false
+  },
+  {
+    "description": "SFTP stat, sha256, mkdir, rename, remove(empty directory or file), chmod. rename never overwrites. mode octal 0000..0777. sha256 reads the actual remote file without returning its bytes.",
+    "idempotent": false,
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "type": "string"
+        },
+        "host_id": {
+          "type": "string"
+        },
+        "mode": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "target": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "action",
+        "host_id",
+        "path"
+      ],
+      "type": "object"
+    },
+    "name": "fs_manage",
+    "readOnly": false
+  },
+  {
+    "description": "Independent binary channel. download returns a short-lived HTTPS URL (supports Range); upload returns PUT URL and Upload-Offset; copy streams VPS to VPS through gateway without full staging. import accepts official ChatGPT file object or public HTTPS URL; source/target SHA256 verified. status/list/pause/cancel/resume/retry/delete manage transfer. Resume upload requires matching size and SHA256. URLs are capabilities; never paste into logs. A returned download link is NOT proof of a ChatGPT attachment/library save.",
+    "idempotent": false,
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "type": "string"
+        },
+        "file": {
+          "additionalProperties": false,
+          "properties": {
+            "download_url": {
+              "type": "string"
+            },
+            "file_id": {
+              "type": "string"
+            },
+            "file_name": {
+              "type": "string"
+            },
+            "mime_type": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "download_url",
+            "file_id"
+          ],
+          "type": "object"
+        },
+        "host_id": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "limit": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "offset": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "path": {
+          "type": "string"
+        },
+        "sha256": {
+          "type": "string"
+        },
+        "size": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "source_host": {
+          "type": "string"
+        },
+        "source_path": {
+          "type": "string"
+        },
+        "target_host": {
+          "type": "string"
+        },
+        "target_path": {
+          "type": "string"
+        },
+        "ticket_id": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "action"
+      ],
+      "type": "object"
+    },
+    "name": "fs_transfer",
+    "readOnly": false
+  },
+  {
+    "description": "Create/list/stop/delete SSH local, remote or dynamic SOCKS5 forwarding. Default listens on loopback. Actual listener is on GoSSH gateway for local/dynamic, remote SSH host for remote. No automatic exposure on user's computer. MCP cannot request a public listener.",
+    "idempotent": false,
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "type": "string"
+        },
+        "allow_public": {
+          "type": "boolean"
+        },
+        "host_id": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "limit": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "listen": {
+          "type": "string"
+        },
+        "offset": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "source_cidrs": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 64,
+          "type": "array"
+        },
+        "target": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "action"
+      ],
+      "type": "object"
+    },
+    "name": "tunnel",
+    "readOnly": false
+  }
+]

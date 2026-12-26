@@ -1,0 +1,37 @@
+{
+  "repository": "https://github.com/newbietan/CloudSSH",
+  "commit": "f0e78cc35583929f927c5b32d1fb4021e737cd57",
+  "version": "2.14.2",
+  "files": [
+    {
+      "path": "web/src/upstream/ui-feedback.ts",
+      "sha256": "90e3aa124739d05d7a8c2f38d1451a83be0b2b2f87fbd8fbac7742953d41f64e",
+      "unchanged_upstream": false
+    },
+    {
+      "path": "web/src/upstream/code-editor.ts",
+      "sha256": "d6d4948331e838b5c5065548f3a1874f009a37c329e0b9790173f34f740583dd",
+      "unchanged_upstream": true
+    },
+    {
+      "path": "web/src/upstream/editor-content.ts",
+      "sha256": "c480c9d33d42e75bf929a959cdda5dc210953917ef1aeb5c0e294e376494ca03",
+      "unchanged_upstream": true
+    },
+    {
+      "path": "web/src/upstream/clipboard.ts",
+      "sha256": "fb61bfddf1d4107c835bffcc91d11deb838a08acff709c8b97a8370f8a97d0eb",
+      "unchanged_upstream": true
+    },
+    {
+      "path": "web/src/upstream/terminal-selection.ts",
+      "sha256": "af2cfc68f9f40aeac3678c1ad2d3e6d7ba983f1d694882d8643a845f46686ac0",
+      "unchanged_upstream": true
+    },
+    {
+      "path": "web/src/upstream/i18n/index.ts",
+      "sha256": "f56f6e0e7a69d3ac99b46f62703e01f6583fedf67b7ffe17c3e35ee538e8e424",
+      "unchanged_upstream": false
+    }
+  ]
+}
