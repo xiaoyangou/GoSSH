@@ -1,57 +1,206 @@
-<div align="center">
-  <img src="web/public/icon-192.png" alt="GoSSH" width="76">
-  <h1>GoSSH</h1>
-  <p><strong>Use SSH in your browser and give MCP clients access to selected hosts.</strong></p>
-  <p><a href="README.md">简体中文</a> · <a href="https://github.com/xiaoyangou/GoSSH/releases/tag/v1.0.3">Download v1.0.3</a> · <a href="quickstart/install.py">Installer</a> · <a href="docs/tool-schemas.json">MCP schemas</a></p>
-  <img src=".github/images/workspace.png" alt="Browser workspace showing fictional hosts and quick connections" width="100%">
-</div>
+<a id="top"></a>
+<p align="center">
+  <picture>
+    <source media="(max-width: 680px)" srcset=".github/images/cover-phone.webp">
+    <img src=".github/images/cover-wide.webp" alt="GoSSH · SSH, SFTP and MCP" width="100%">
+  </picture>
+</p>
 
-GoSSH is a self-hosted Linux gateway with a browser terminal, SFTP file manager, background jobs and 14 OAuth-scoped MCP tools. The Go executable embeds the web UI and uses SQLite. The server needs no Node.js runtime or separate database.
+<p align="center"><strong>A self-hosted SSH and MCP gateway</strong></p>
 
-## Deploy with an AI assistant
+<p align="center">
+  <a href="#ai-deploy"><img src=".github/images/deploy-en.svg" height="38" alt="Deploy with AI"></a>&nbsp;&nbsp;
+  <a href="#download"><img src=".github/images/download-en.svg" height="38" alt="Downloads"></a>
+</p>
 
-Copy the following prompt into an assistant that already has authorized shell access to your server. Keep private keys and passwords out of the conversation.
+<p align="center">
+  <a href="#mcp">MCP setup</a> · <a href="docs/tool-schemas.json">Tools</a> · <a href="https://github.com/xiaoyangou/GoSSH/releases/tag/v1.0.3">v1.0.3</a> · <a href="README.md">简体中文</a>
+</p>
+
+<p align="center">
+  <picture>
+    <source media="(max-width: 680px)" srcset=".github/images/pocket-en.png">
+    <img src=".github/images/terminal-en.png" width="100%" alt="GoSSH terminal showing a sample status script running on the Tokyo demo host">
+  </picture>
+  <br>
+  <sub>Demo hosts and script output　<a href=".github/images/terminal-en.png">Desktop</a> · <a href=".github/images/pocket-en.png">Mobile</a></sub>
+</p>
+
+Run GoSSH on your Linux server. Open a shell in your browser, pick it up on your phone and move files between hosts. When you need help, choose which servers and tools an AI assistant can access.
+
+<details>
+<summary><strong>Explore the workspace</strong></summary>
+
+### Switch devices
+
+Organize hosts with tags and connect through jump hosts. A new terminal requests control automatically. When you reconnect or open an existing session, you can watch before taking control. HTTPS sessions last 90 days by default. Sign out on shared devices.
+
+### Transfer files between servers
+
+Open a different server in each SFTP pane and copy selected files across. GoSSH also supports in-browser editing, resumable transfers and SHA-256 verification.
+
+<img src=".github/images/sftp-en.png" width="100%" alt="Two SFTP panes open on the Tokyo and Berlin hosts">
+
+### Give each client its own permissions
+
+In this example, System Monitor can list the Tokyo host and read files there. Dev Assistant can run commands and check jobs in Berlin and Sydney. You can revoke either grant independently.
+
+<img src=".github/images/mcp-en.png" width="100%" alt="MCP client cards showing separate scopes and host lists">
+
+</details>
+
+<a id="ai-deploy"></a>
+
+## Deploy with AI
+
+Prepare a Linux server and a domain for HTTPS. Copy this prompt into an assistant that **already has shell access to the target**. Keep passwords and private keys out of the conversation.
 
 ```text
-Install GoSSH 1.0.3 on my designated Linux server using this pinned guide. Read the Chinese instructions and respond in English.
-https://raw.githubusercontent.com/xiaoyangou/GoSSH/5f70139ba1bd2e49b2f513b20bb30a694e236ba8/quickstart/AI-DEPLOY.md
-Confirm the target, hostname and proxy first. Verify all checksums. Stop if an installation exists.
-Never read or transmit my password. Report local health, public HTTPS and MCP discovery separately.
+Deploy GoSSH 1.0.3 on Linux.
+Follow this guide on GitHub
+xiaoyangou/GoSSH @ 5f70139
+quickstart/AI-DEPLOY.md
+
+Confirm host, domain and proxy.
+Verify checksums. Stop if an
+installation already exists.
+Never read or send passwords.
+Return the login and MCP URLs.
+Report local health, HTTPS and
+MCP discovery separately.
 ```
 
-The [helper](quickstart/install.py) supports new installations on Linux amd64 and arm64 with systemd or Alpine OpenRC. It binds the service to `127.0.0.1:8443` and stores a generated password in `/root/gossh-initial-password` with mode 0600. Retrieve it privately, save it in your password manager and remove the file once you have verified sign-in. Configure DNS and TLS for your domain separately. See the [Linux installation test](https://github.com/xiaoyangou/GoSSH/actions/workflows/quickstart.yml).
+[Deployment guide in Chinese](https://github.com/xiaoyangou/GoSSH/blob/5f70139ba1bd2e49b2f513b20bb30a694e236ba8/quickstart/AI-DEPLOY.md) · [Installer](quickstart/install.py) · [Linux smoke test](https://github.com/xiaoyangou/GoSSH/actions/workflows/quickstart.yml)
 
-## Manual installation
+**First sign-in.** Retrieve the generated password privately from `/root/gossh-initial-password` on the server. Save it in your password manager, verify that you can sign in, then remove the file.
 
-Download the [amd64](https://github.com/xiaoyangou/GoSSH/releases/download/v1.0.3/GoSSH-1.0.3-linux-amd64.tar.gz) or [arm64](https://github.com/xiaoyangou/GoSSH/releases/download/v1.0.3/GoSSH-1.0.3-linux-arm64.tar.gz) archive and its matching `.sha256` file from the [release](https://github.com/xiaoyangou/GoSSH/releases/tag/v1.0.3). Use Bash and GNU coreutils. Change `amd64` to `arm64` for aarch64.
+The installer detects the CPU architecture, checks the release archive, starts the service as a dedicated non-root user and verifies local MCP discovery. GoSSH listens on `127.0.0.1:8443`. Public access requires DNS, a trusted certificate and an HTTPS reverse proxy on the same host.
+
+<a id="download"></a>
+
+## Downloads
+
+**GoSSH 1.0.3** supports Linux with systemd and Alpine with OpenRC. Run `uname -m` to pick your archive and checksum. Both `aarch64` and `arm64` use the arm64 build. The release includes the web UI and SQLite. You can run it without Go, Node.js or an external database.
+
+| CPU | Archive | Check |
+| --- | --- | --- |
+| `x86_64` | [amd64](https://github.com/xiaoyangou/GoSSH/releases/download/v1.0.3/GoSSH-1.0.3-linux-amd64.tar.gz) | [SHA-256](https://github.com/xiaoyangou/GoSSH/releases/download/v1.0.3/GoSSH-1.0.3-linux-amd64.tar.gz.sha256) |
+| `aarch64` | [arm64](https://github.com/xiaoyangou/GoSSH/releases/download/v1.0.3/GoSSH-1.0.3-linux-arm64.tar.gz) | [SHA-256](https://github.com/xiaoyangou/GoSSH/releases/download/v1.0.3/GoSSH-1.0.3-linux-arm64.tar.gz.sha256) |
+| Any | [Source](https://github.com/xiaoyangou/GoSSH/releases/download/v1.0.3/GoSSH-1.0.3-source.tar.gz) | [SHA-256](https://github.com/xiaoyangou/GoSSH/releases/download/v1.0.3/GoSSH-1.0.3-source.tar.gz.sha256) |
+
+<details>
+<summary><strong>Manual installation</strong> · Verify, initialize, configure TLS and start</summary>
+
+### 1. Verify the archive
+
+Alpine users should first run `apk add bash coreutils musl-utils ca-certificates tar gzip` as root. In your download directory, run the commands below. Replace `amd64` with `arm64` on ARM.
 
 ```bash
-pkg=GoSSH-1.0.3-linux-amd64
-sha256sum -c "$pkg.tar.gz.sha256" &&
-  tar -xzf "$pkg.tar.gz" &&
+arch=amd64
+pkg=GoSSH-1.0.3-linux-$arch
+file=$pkg.tar.gz
+sha256sum -c "$file.sha256" &&
+  tar -xzf "$file" &&
   cd "$pkg" &&
   sha256sum -c SHA256SUMS
 ```
 
-After both checks succeed, run the following commands as root inside the extracted directory. Set `public_url` to the actual HTTPS origin without a path. Initialize the administrator only on a new installation.
+### 2. Configure the domain and administrator
+
+After both checks pass, run these commands as root in the extracted directory. Set `public_url` to your HTTPS origin without a path, such as `https://ssh.example.com`. Choose a password of at least 12 bytes.
 
 ```bash
 ./deploy/install.sh --no-start
 vi /etc/cloudssh/config.json
-su -s /bin/sh cloudssh -c '/usr/local/bin/gossh init'
-/usr/local/bin/gossh check -listen
+su -s /bin/sh cloudssh -c \
+  '/usr/local/bin/gossh init'
+/usr/local/bin/gossh \
+  check -listen
 ```
 
-Use [Caddy](deploy/Caddyfile.example) or [Nginx](deploy/nginx.conf.example) on the same host to forward HTTPS and WebSocket requests. Enable the service with `systemctl enable --now cloudssh.service` or `rc-update add cloudssh default && rc-service cloudssh start`. The service name and data paths retain the original `cloudssh` name for compatibility.
+### 3. Enable HTTPS and start the service
 
-Verify `/healthz`, sign in and confirm the host fingerprint through a trusted channel before connecting. For upgrades, keep an independent management connection, back up your data and wait until terminals, jobs, tunnels and transfers are idle. See the [maintenance guide in Chinese](docs/install.md).
+Configure [Caddy](deploy/Caddyfile.example) or [Nginx](deploy/nginx.conf.example) to forward HTTPS and WebSocket requests to `127.0.0.1:8443`. Preserve the Host and forwarded protocol headers. Avoid logging URLs that contain authorization codes or file transfer credentials.
 
-## Connect an MCP client
+**systemd**
 
-Add `https://your-host.example/mcp` using Streamable HTTP and OAuth. Grant the minimum capabilities for one test host, then ask the client to list authorized hosts with `hosts`. Web sign-in and MCP access are independent. Follow `retry_after_ms` with the existing job ID or cursor when polling a long-running command.
+```bash
+systemctl enable --now \
+  cloudssh.service
+```
 
-## Build and license
+**Alpine OpenRC**
 
-Use Go 1.27.5 and run `bash scripts/build.sh` for an offline build. To reproduce the published archives, check out `v1.0.3` and run `bash scripts/package.sh ../artifacts`. See the [test guide](tests/README.md) and [release verification](verification/RESULTS.md).
+```bash
+rc-update add cloudssh default
+rc-service cloudssh start
+```
 
-GoSSH is distributed under [Apache 2.0](LICENSE). Selected browser modules and fonts were adapted from [CloudSSH](https://github.com/newbietan/CloudSSH). See [NOTICE](NOTICE) and the [upstream inventory](docs/upstream.md).
+Check that `/healthz` reports `ok` and version `1.0.3`. Sign in and verify each SSH host fingerprint through a trusted channel. Service and configuration paths retain the `cloudssh` name for compatibility. The command-line tools are `gossh` and `gosshctl`.
+
+</details>
+
+> [!IMPORTANT]
+> **Upgrading an existing instance?** Back up the configuration, keys and data. Keep an independent management connection and wait for terminals, jobs, transfers and tunnels to go idle. Skip initialization. See the [upgrade and recovery guide in Chinese](docs/install.md).
+
+<a id="mcp"></a>
+
+## MCP setup
+
+<p align="center">
+  <picture>
+    <source media="(max-width: 680px)" srcset=".github/images/gateway-phone.svg">
+    <img src=".github/images/gateway.svg" width="100%" alt="Browser HTTPS and MCP clients using OAuth connect to GoSSH, which opens SSH and SFTP connections to remote hosts">
+  </picture>
+</p>
+
+Web sign-in and MCP authorization are independent. Start with a single test host and read-only access.
+
+1. Add `https://your-host.example/mcp` to a client that supports **Streamable HTTP and OAuth**. The URL must exactly match `public_url` plus `/mcp`.
+2. On the consent page select one test host and `hosts:read`, then approve.
+3. Send this prompt and verify that only your chosen host appears.
+
+```text
+Use the GoSSH hosts tool to
+list authorized host names.
+Do not connect or run commands.
+```
+
+<details>
+<summary><strong>All 14 MCP tools</strong></summary>
+
+| Purpose | Tools |
+| --- | --- |
+| Hosts and commands | `hosts`, `exec` |
+| Interactive terminals | `shell_open`, `shell_read`, `shell_write`, `shell_control` |
+| Background jobs | `jobs` |
+| File operations | `fs_list`, `fs_read`, `fs_write`, `fs_patch`, `fs_manage` |
+| Transfers and tunnels | `fs_transfer`, `tunnel` |
+
+By default, four jobs can run concurrently and another 256 can queue. Completed jobs free their slots. If a tool returns `retry_after_ms`, poll with the same job ID or cursor to avoid duplicate execution.
+
+[Tool schemas](docs/tool-schemas.json) · [MCP examples](docs/mcp.md) · [OAuth contract](docs/auth-contract.md)
+
+</details>
+
+## Documentation and development
+
+The detailed guides are in Chinese.
+
+| Topic | Reference |
+| --- | --- |
+| Terminals and file transfers | [User guide](docs/user-guide.md) · [Transfers](docs/transfers.md) |
+| Backup, recovery and optional 30-day retention | [Operations](docs/install.md) · [Retention](docs/retention.md) |
+| Credentials and access control | [Security](docs/security.md) · [Architecture](docs/architecture.md) |
+| Build and validation | [Tests](tests/README.md) · [Verification](verification/RESULTS.md) · [Changelog](CHANGELOG.md) |
+
+Use Go 1.27.5 and run `bash scripts/build.sh` for an offline build. To reproduce release archives, check out `v1.0.3` and run `bash scripts/package.sh ../artifacts`. Remove private host details, credentials, tokens, transfer URLs and sensitive terminal output from bug reports.
+
+GoSSH implements the gateway in Go. Parts of the web editor, terminal selection and clipboard handling were adapted from [CloudSSH by TanXin](https://github.com/newbietan/CloudSSH). The repository layout draws inspiration from [EdgeSSH](https://github.com/aozorae/EdgeSSH). See the [upstream inventory](docs/upstream.md) and [NOTICE](NOTICE).
+
+<p align="center">
+  <a href="https://github.com/xiaoyangou/GoSSH/actions/workflows/quickstart.yml"><img alt="Fresh install test" src="https://github.com/xiaoyangou/GoSSH/actions/workflows/quickstart.yml/badge.svg"></a>
+  <a href="LICENSE"><img alt="Apache License 2.0" src="https://img.shields.io/badge/license-Apache_2.0-167967"></a>
+  <br>
+  <a href="#top">Back to top ↑</a>
+</p>

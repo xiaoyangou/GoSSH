@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="960" height="238" viewBox="0 0 960 238" role="img" aria-labelledby="title">
+  <title id="title">Browser and MCP clients connect through GoSSH to remote SSH and SFTP servers</title>
+  <defs>
+    <radialGradient id="sky" cx=".5" cy=".7" r=".74">
+      <stop stop-color="#12414b"/>
+      <stop offset=".56" stop-color="#0c263a"/>
+      <stop offset="1" stop-color="#081a2c"/>
+    </radialGradient>
+    <linearGradient id="mint" x2=".85" y2="1">
+      <stop stop-color="#a1f3bf"/>
+      <stop offset="1" stop-color="#43d5b3"/>
+    </linearGradient>
+    <pattern id="grid" width="19" height="19" patternUnits="userSpaceOnUse">
+      <circle cx="5" cy="5" r="1" fill="#9cdcd6" opacity=".15"/>
+    </pattern>
+    <g id="server" stroke="#8ce9d1" stroke-linecap="round" stroke-width="1.8">
+      <rect width="23" height="9" rx="2.3" fill="none"/>
+      <rect y="13" width="23" height="9" rx="2.3" fill="none"/>
+      <path d="M5 4.5h1m-1 13h1"/>
+    </g>
+    <g id="target">
+      <rect width="210" height="50" rx="11" fill="#102d40" stroke="#335566"/>
+      <use xlink:href="#server" x="16" y="14"/>
+      <circle cx="191" cy="25" r="4" fill="#70e2bc"/>
+    </g>
+  </defs>
+  <rect width="960" height="238" rx="18" fill="url(#sky)"/>
+  <rect width="960" height="238" rx="18" fill="url(#grid)"/>
+  <g fill="none" stroke-width="1.8">
+    <path d="M191 61H325Q342 61 355 80L368 100Q381 119 405 119H432" stroke="#72e7c8"/>
+    <path d="M191 177H325Q342 177 355 158L368 138Q381 119 405 119H432" stroke="#81b9ff"/>
+    <path d="M508 119H720M628 119Q651 119 659 96L668 75Q677 50 697 50H720M628 119Q651 119 659 142L668 163Q677 188 697 188H720" stroke="#74dcca"/>
+    <g fill="#0c263a">
+      <circle cx="263" cy="61" r="4" stroke="#72e7c8"/>
+      <circle cx="263" cy="177" r="4" stroke="#81b9ff"/>
+      <circle cx="628" cy="119" r="4" stroke="#74dcca"/>
+    </g>
+  </g>
+  <g fill="#102d40" stroke="#335566">
+    <rect x="30" y="30" width="161" height="62" rx="12"/>
+    <rect x="30" y="146" width="161" height="62" rx="12"/>
+  </g>
+  <g fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="50" y="49" width="27" height="23" rx="3" stroke="#79eed3"/>
+    <path d="M50 56H77M55 52.5h.3m4.7 0h.3" stroke="#79eed3"/>
+    <path d="M61 164l3.3 9.7L74 177l-9.7 3.3L61 190l-3.3-9.7L48 177l9.7-3.3L61 164zm13-2v7m-3.5-3.5h7" stroke="#90c7ff"/>
+    <circle cx="470" cy="119" r="65" stroke="#75e7d1" opacity=".13"/>
+    <circle cx="470" cy="119" r="80" stroke="#75e7d1" opacity=".09"/>
+    <circle cx="470" cy="119" r="94" stroke="#75e7d1" opacity=".06"/>
+  </g>
+  <g transform="translate(431 80) scale(.40625)">
+    <rect width="192" height="192" rx="44" fill="url(#mint)"/>
+    <path d="M51 60 88 96 51 132M104 132H145" fill="none" stroke="#092c2b" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="141" cy="54" r="10" fill="#092c2b"/>
+  </g>
+  <use xlink:href="#target" x="720" y="25"/>
+  <use xlink:href="#target" x="720" y="94"/>
+  <use xlink:href="#target" x="720" y="163"/>
+  <g font-family="Arial, sans-serif" font-size="20" font-weight="600" fill="#e8fbfa">
+    <text x="92" y="68">Browser</text>
+    <text x="92" y="184">AI client</text>
+    <text x="470" y="190" text-anchor="middle" font-size="23">GoSSH</text>
+    <g font-size="18">
+      <text x="775" y="56">Tokyo</text>
+      <text x="775" y="125">Sydney</text>
+      <text x="775" y="194">Berlin</text>
+    </g>
+  </g>
+  <g font-family="Menlo, Consolas, monospace" font-size="16" text-anchor="middle" fill="#95efda">
+    <text x="263" y="47">HTTPS</text>
+    <text x="263" y="202" fill="#a4d1ff">MCP + OAuth</text>
+    <text x="585" y="104">SSH / SFTP</text>
+  </g>
+</svg>
