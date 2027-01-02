@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  <a href="#mcp">接入 MCP</a> · <a href="docs/user-guide.md">使用手册</a> · <a href="https://github.com/xiaoyangou/GoSSH/releases/tag/v1.0.5">v1.0.5</a> · <a href="https://github.com/xiaoyangou/GoSSH/blob/main/README.en.md">English</a>
+  <a href="#mcp">接入 MCP</a> · <a href="docs/user-guide.md">使用手册</a> · <a href="https://github.com/xiaoyangou/GoSSH/releases/tag/v1.0.6">v1.0.6</a> · <a href="https://github.com/xiaoyangou/GoSSH/blob/main/README.en.md">English</a>
 </p>
 
 <p align="center">
@@ -57,8 +57,8 @@
 
 ```text
 请按照 GitHub 上的指南
-全新部署 GoSSH 1.0.5。
-xiaoyangou/GoSSH@v1.0.5
+全新部署 GoSSH 1.0.6。
+xiaoyangou/GoSSH@v1.0.6
 quickstart/AI-DEPLOY.md
 
 确认目标服务器、域名和反向代理。
@@ -69,7 +69,7 @@ quickstart/AI-DEPLOY.md
 和 MCP 发现的检查结果。
 ```
 
-[部署指南](https://github.com/xiaoyangou/GoSSH/blob/v1.0.5/quickstart/AI-DEPLOY.md) · [安装脚本](https://github.com/xiaoyangou/GoSSH/blob/v1.0.5/quickstart/install.py) · [自动安装测试](https://github.com/xiaoyangou/GoSSH/actions/workflows/quickstart.yml)
+[部署指南](https://github.com/xiaoyangou/GoSSH/blob/v1.0.6/quickstart/AI-DEPLOY.md) · [安装脚本](https://github.com/xiaoyangou/GoSSH/blob/v1.0.6/quickstart/install.py) · [自动安装测试](https://github.com/xiaoyangou/GoSSH/actions/workflows/quickstart.yml)
 
 **首次登录**时，请在服务器的私密终端中自行查看 `/root/gossh-initial-password`。将密码保存到密码管理器，确认能登录后删除该文件。
 
@@ -79,13 +79,13 @@ quickstart/AI-DEPLOY.md
 
 ## 下载与安装
 
-**GoSSH 1.0.5** 支持 使用 systemd 的 Linux 和使用 OpenRC 的 Alpine。用 `uname -m` 确认架构。显示 `aarch64` 或 `arm64` 时，选择 arm64 包。网页和 SQLite 随程序一起发布，服务器无需安装 Go、Node.js 或外部数据库。
+**GoSSH 1.0.6** 支持使用 systemd 的 Linux 和使用 OpenRC 的 Alpine。用 `uname -m` 确认架构。显示 `aarch64` 或 `arm64` 时，选择 arm64 包。网页和 SQLite 随程序一起发布，服务器无需安装 Go、Node.js 或外部数据库。
 
 | 服务器架构 | 下载 | 校验 |
 | --- | --- | --- |
-| `x86_64` | [amd64](https://github.com/xiaoyangou/GoSSH/releases/download/v1.0.5/GoSSH-1.0.5-linux-amd64.tar.gz) | [SHA-256](https://github.com/xiaoyangou/GoSSH/releases/download/v1.0.5/GoSSH-1.0.5-linux-amd64.tar.gz.sha256) |
-| `aarch64` | [arm64](https://github.com/xiaoyangou/GoSSH/releases/download/v1.0.5/GoSSH-1.0.5-linux-arm64.tar.gz) | [SHA-256](https://github.com/xiaoyangou/GoSSH/releases/download/v1.0.5/GoSSH-1.0.5-linux-arm64.tar.gz.sha256) |
-| 自行编译 | [源码包](https://github.com/xiaoyangou/GoSSH/releases/download/v1.0.5/GoSSH-1.0.5-source.tar.gz) | [SHA-256](https://github.com/xiaoyangou/GoSSH/releases/download/v1.0.5/GoSSH-1.0.5-source.tar.gz.sha256) |
+| `x86_64` | [amd64](https://github.com/xiaoyangou/GoSSH/releases/download/v1.0.6/GoSSH-1.0.6-linux-amd64.tar.gz) | [SHA-256](https://github.com/xiaoyangou/GoSSH/releases/download/v1.0.6/GoSSH-1.0.6-linux-amd64.tar.gz.sha256) |
+| `aarch64` | [arm64](https://github.com/xiaoyangou/GoSSH/releases/download/v1.0.6/GoSSH-1.0.6-linux-arm64.tar.gz) | [SHA-256](https://github.com/xiaoyangou/GoSSH/releases/download/v1.0.6/GoSSH-1.0.6-linux-arm64.tar.gz.sha256) |
+| 自行编译 | [源码包](https://github.com/xiaoyangou/GoSSH/releases/download/v1.0.6/GoSSH-1.0.6-source.tar.gz) | [SHA-256](https://github.com/xiaoyangou/GoSSH/releases/download/v1.0.6/GoSSH-1.0.6-source.tar.gz.sha256) |
 
 <details>
 <summary><strong>手动新装</strong> · 校验、初始化、配置 HTTPS 和启动服务</summary>
@@ -98,7 +98,7 @@ Alpine 请先以 root 执行 `apk add bash coreutils musl-utils ca-certificates 
 
 ```bash
 arch=amd64
-v=1.0.5
+v=1.0.6
 pkg=GoSSH-$v-linux-$arch
 file=$pkg.tar.gz
 sha256sum -c \
@@ -145,7 +145,7 @@ rc-update add cloudssh \
 rc-service cloudssh start
 ```
 
-访问域名下的 `/healthz`，确认状态为 `ok`、版本为 `1.0.5`。登录后添加主机，并通过可信渠道核对 SSH 指纹。为兼容已有安装，服务名和配置目录沿用 `cloudssh`，命令入口为 `gossh` 和 `gosshctl`。
+访问域名下的 `/healthz`，确认状态为 `ok`、版本为 `1.0.6`。登录后添加主机，并通过可信渠道核对 SSH 指纹。为兼容已有安装，服务名和配置目录沿用 `cloudssh`，命令入口为 `gossh` 和 `gosshctl`。
 
 </details>
 
@@ -201,7 +201,7 @@ rc-service cloudssh start
 | 了解凭据保护和权限边界 | [安全设计](docs/security.md) · [系统架构](docs/architecture.md) |
 | 修改代码或复现构建 | [测试步骤](https://github.com/xiaoyangou/GoSSH/blob/main/tests/README.md) · [验证记录](verification/RESULTS.md) · [更新日志](CHANGELOG.md) |
 
-使用 Go 1.27.5 运行 `bash scripts/build.sh` 即可离线编译。要复现发行包，请检出 `v1.0.5` 并运行 `bash scripts/package.sh ../artifacts`。提交问题前请隐去主机地址、凭据、令牌、传输链接和终端隐私内容。
+使用 Go 1.27.5 运行 `bash scripts/build.sh` 即可离线编译。要复现发行包，请检出 `v1.0.6` 并运行 `bash scripts/package.sh ../artifacts`。提交问题前请隐去主机地址、凭据、令牌、传输链接和终端隐私内容。
 
 GoSSH 以 Go 实现 SSH 网关，网页编辑器、终端选区和剪贴板等模块改编自 [TanXin 的 CloudSSH](https://github.com/newbietan/CloudSSH)。首页结构参考了 [EdgeSSH](https://github.com/aozorae/EdgeSSH)。详见[上游来源](docs/upstream.md)与[第三方声明](NOTICE)。
 

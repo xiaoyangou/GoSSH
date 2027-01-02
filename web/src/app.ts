@@ -1,7 +1,7 @@
 import "./style.css";
 import { icon, logo } from "./icons";
 import { installCredentialView } from "./credential-view";
-import { api, APIError, MAX_JOB_RECORDS, setCSRF } from "./api";
+import { api, APIError, setCSRF } from "./api";
 import { t, getLocale, setLocale, onLocaleChange } from "./i18n";
 import {
   el,
@@ -213,9 +213,10 @@ function renderLogin(status: any) {
   const aside = el("section", "login-story");
   const initial = !status.initialized;
   document.title = t(initial ? "setup" : "login") + " · GoSSH";
-  aside.append(logo(), el("h1", "", "GoSSH"), el("p", "prose", t("appDetail")));
+  aside.append(logo(), el("h1", "", "GoSSH"));
   const card = el("form", "login-card");
-  card.append(el("h2", "", initial ? t("setup") : t("welcome")));
+  card.append(aside);
+  if (initial) card.append(el("h2", "", t("setup")));
   const password = input("", "password");
   password.name = "password";
   password.autocomplete = initial ? "new-password" : "current-password";
@@ -300,7 +301,6 @@ function renderLogin(status: any) {
       }
     };
   }
-  const footer = el("div", "login-footer");
   const lang = button(
     getLocale() === "zh" ? "English" : "简体中文",
     () => {
@@ -309,9 +309,8 @@ function renderLogin(status: any) {
     },
     "text-button",
   );
-  footer.append(lang, el("span", "muted", "SSH · SFTP · MCP"));
-  card.append(footer);
-  shell.append(aside, card);
+  aside.append(lang);
+  shell.append(card);
   app.append(shell);
   if (!narrow.matches) (initial ? token : password).focus();
 }
@@ -424,14 +423,7 @@ async function renderApp() {
     b.dataset.page = key;
     nav.append(b);
   }
-  side.append(
-    sidebarHead,
-    filter,
-    sideHosts,
-    sideActions,
-    nav,
-    el("div", "sidebar-footer", "GoSSH · Apache-2.0"),
-  );
+  side.append(sidebarHead, filter, sideHosts, sideActions, nav);
   const main = el("main", "main");
   for (const key of [
     "workspace",
@@ -511,10 +503,8 @@ function updateConnectionStatus() {
   if (!pendingConnections.size)
     statusLine.textContent = offline
       ? t("offline")
-      : t("connectionAlive") +
-        " · " +
-        connected.size +
-        (getLocale() === "zh" ? "台主机" : " hosts");
+      : t("connectionAlive") + " · " + connected.size +
+        (getLocale() === "zh" ? " 台主机" : connected.size === 1 ? " host" : " hosts");
 }
 function refreshSessions(): Promise<void> {
   const target = workspace;
@@ -712,9 +702,7 @@ function renderQuickHosts() {
     .get("workspace")!
     .querySelector<HTMLElement>(".terminal-empty")!;
   section.replaceChildren(
-    logo(),
-    el("h2", "", t(hosts.length ? "quickConnect" : "getStarted")),
-    el("p", "", t(hosts.length ? "quickHint" : "startHint")),
+    el("h2", "", t(hosts.length ? "quickConnect" : "hosts")),
   );
   if (hosts.length) {
     const list = el("div", "quick-list");
@@ -1229,6 +1217,25 @@ function pageHeader(
   page.append(h);
   return page;
 }
+function recordHeading(name: string, state: string) {
+  const heading = el("header", "record-heading");
+  heading.append(el("h3", "", name), badge(state));
+  return heading;
+}
+
+function recordDetails(id: string, ...extra: HTMLElement[]) {
+  const details = el("details", "record-details");
+  const line = el("div", "record-id");
+  line.append(
+    el("code", "", id),
+    button(t("copyId"), async () => {
+      notify((await copyTextToClipboard(id)) ? t("copied") : t("copyFailed"));
+    }, "text-button"),
+  );
+  details.append(el("summary", "", t("details")), ...extra, line);
+  return details;
+}
+
 function renderSessions() {
   const page = pages.get("sessions");
   if (!page) return;
@@ -1239,19 +1246,15 @@ function renderSessions() {
   const cards = el("div", "session-cards");
   for (const s of sessions.filter(isActiveSession)) {
     const card = el("article", "session-card");
+    const host = hosts.find((h) => h.id === s.host_id)?.name;
+    const name = s.name && s.name !== "Terminal" ? s.name : host || s.name || t("newSession");
+    const owner = s.owner?.startsWith("oauth:") ? "MCP"
+      : s.owner?.startsWith("web:") ? "Web" : s.owner || t("observe");
+    const meta = [host !== name && host, s.tmux ? "tmux" : "SSH", owner];
     card.append(
-      el(
-        "h3",
-        "",
-        s.name || hosts.find((h) => h.id === s.host_id)?.name || s.host_id,
-      ),
-      badge(s.state || s.status || "unknown"),
-      el("code", "", s.id),
-      el(
-        "p",
-        "muted",
-        `${s.tmux ? "tmux" : "SSH PTY"} · ${s.owner || t("observe")}`,
-      ),
+      recordHeading(name, s.state || s.status || "unknown"),
+      el("p", "muted", meta.filter(Boolean).join(" · ")),
+      recordDetails(s.id, ...(s.owner && s.owner !== owner ? [el("p", "muted", s.owner)] : [])),
     );
     const actions = el("div", "actions");
     actions.append(
@@ -1320,7 +1323,7 @@ async function renderJobs() {
   )
     return;
   clearTimeout(refreshTimer);
-  pageHeader(page, t("jobs") + " · " + jobs.length + " / " + MAX_JOB_RECORDS, [
+  pageHeader(page, t("jobs") + " · " + jobs.length, [
     button(t("refresh"), renderJobs),
     button(t("execute"), jobDialog, "primary"),
   ]);
@@ -1439,9 +1442,10 @@ async function renderJobs() {
     row.append(title, progress, detail, actions);
     transferRows.append(row);
   }
-  if (!transfers.length) transferRows.append(el("p", "empty-small", t("none")));
-  transferSection.append(transferRows);
-  page.append(transferSection);
+  if (transfers.length) {
+    transferSection.append(transferRows);
+    page.append(transferSection);
+  }
   if (
     jobs.some((j: any) =>
       ["running", "queued", "waiting_auth"].includes(j.state || j.status),
@@ -1732,34 +1736,33 @@ async function renderMCP() {
     }),
     button(t("create"), () => clientDialog(), "primary"),
   ]);
-  const help = el("section", "info-card");
+  const help = el("section", "endpoint-bar");
   const endpoint = new URL("/mcp", location.href).href;
   help.append(
     el("h3", "", t("mcpURL")),
     el("code", "endpoint", endpoint),
     button(t("copy"), async () =>
-      notify(
-        (await copyTextToClipboard(endpoint)) ? t("copied") : t("copyFailed"),
-      ),
+      notify((await copyTextToClipboard(endpoint)) ? t("copied") : t("copyFailed")),
     ),
-    el("p", "prose", t("mcpHint")),
-    el("p", "prose", t("mcpHelp")),
-    el("p", "muted", t("mcpFileLimit")),
   );
   page.append(help);
+  const hostNames = new Map(hosts.map((h) => [h.id, h.name]));
   const grid = el("div", "client-grid");
   for (const c of clients) {
     const card = el("article", "client-card");
+    const allowed: string[] = c.hosts || [];
+    const names = allowed.includes("*")
+      ? t("everyHost")
+      : allowed.map((id) => hostNames.get(id) || id).join(", ") || t("noHosts");
+    const scopes: string[] = c.scopes || [];
+    const count = scopes.length === 1 ? t("singleScope") : t("scopeCount", { n: scopes.length });
+    const summary = el("p", "muted", names + " · " + count);
+    const permissions = el("div", "scope-list");
+    for (const scope of scopes) permissions.append(el("span", "tag", scope));
     card.append(
-      el("h3", "", c.name || c.id),
-      badge(c.approved ? "approved" : "pending"),
-      el("code", "", c.id),
-      el("p", "muted", (c.scopes || []).join(" · ") || "No scopes"),
-      el(
-        "p",
-        "muted",
-        `${t("hosts")}: ${(c.hosts || []).join(", ") || "None"}`,
-      ),
+      recordHeading(c.name || c.id, c.approved ? "approved" : "pending"),
+      summary,
+      recordDetails(c.id, permissions),
     );
     const actions = el("div", "actions");
     actions.append(
@@ -1770,7 +1773,8 @@ async function renderMCP() {
           if (
             await confirmAction({
               title: t("revoke"),
-              message: c.name || c.id,
+              message: c.name ? c.name + " · " + c.id : c.id,
+              confirmText: t("revoke"),
               variant: "danger",
             })
           ) {
@@ -1893,15 +1897,13 @@ async function renderTunnels() {
     button(t("refresh"), renderTunnels),
     button(t("create"), () => tunnelDialog(), "primary"),
   ]);
-  page.append(el("p", "prose", t("tunnelScope")));
   const cards = el("div", "session-cards");
   for (const tunnel of tunnels) {
     const card = el("article", "session-card");
     card.append(
-      el("h3", "", `${tunnel.kind} · ${tunnel.listen}`),
-      badge(tunnel.state),
-      el("code", "", tunnel.id),
+      recordHeading(`${tunnel.kind} · ${tunnel.listen}`, tunnel.state),
       el("p", "muted", `${tunnel.location} → ${tunnel.target || "SOCKS5"}`),
+      recordDetails(tunnel.id),
     );
     const actions = el("div", "actions");
     actions.append(
@@ -1990,7 +1992,7 @@ function tunnelDialog(previous?: any) {
 }
 function renderSettings() {
   const page = pages.get("settings")!;
-  pageHeader(page, t("settings"));
+  pageHeader(page, t("settings"), [button(t("resources"), showResources)]);
   const form = el("div", "settings-grid");
   const lang = select(
     [
@@ -2059,22 +2061,14 @@ function renderSettings() {
     field(t("theme"), theme),
     field(t("fontSize"), font),
     paste.el,
-    field(t("customKeys"), keys),
-    el("p", "muted", t("customKeyHint")),
-    saveKeys,
   );
-  page.append(form);
-  const about = el("section", "info-card");
-  about.append(
-    el("h3", "", t("about")),
-    el("p", "prose", "GoSSH · Go native · SSH / SFTP / MCP"),
-    el(
-      "p",
-      "muted",
-      "Based in part on CloudSSH by TanXin (@newbietan), Apache License 2.0. Original project: github.com/newbietan/CloudSSH",
-    ),
-    el("p", "muted", t("mcpFileLimit")),
-    button(t("resources"), showResources),
+  const custom = el("details", "custom-keys");
+  keys.setAttribute("aria-label", t("customKeys"));
+  saveKeys.className = "primary";
+  custom.append(el("summary", "", t("customKeys")), keys, el("p", "muted", t("customKeyHint")), saveKeys);
+  const account = el("section", "account-actions");
+  account.append(
+    el("h3", "", t("signInDevices")),
     button(
       t("revokeOtherDevices"),
       async () => {
@@ -2111,7 +2105,9 @@ function renderSettings() {
       "danger quiet",
     ),
   );
-  page.append(about);
+  const panel = el("div", "settings-panel");
+  panel.append(form, custom, account);
+  page.append(panel);
 }
 async function showResources() {
   const d = dialog(t("resources"));

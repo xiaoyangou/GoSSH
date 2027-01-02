@@ -6,7 +6,7 @@ const {chromium}=require('playwright');
 const fixtures=process.env.BASELINE_UI_DIR;
 const candidate=path.resolve(__dirname,'../../internal/webassets/static');
 const pageSize=45;
-const jobs=Array.from({length:53},(_,i)=>({job_id:'item-'+(100+i),host_id:i===52?'b':'a',owner:'oauth:mcp',state:i===52?'failed':'succeeded',exit_code:i===52?3:0,duration_ms:10}));
+const jobs=Array.from({length:183},(_,i)=>({job_id:'item-'+(100+i),host_id:i===182?'b':'a',owner:'oauth:mcp',state:i===182?'failed':'succeeded',exit_code:i===182?3:0,duration_ms:10}));
 async function run(browser,dir){
   let mode='ok',log=[],errors=[];
   const srv=http.createServer(async(req,res)=>{
@@ -77,12 +77,13 @@ async function run(browser,dir){
     await page.locator('tbody tr').first().waitFor();
     result.jobs=await page.locator('tbody tr').count();
     if(dir===candidate){
-      assert.equal(result.jobs,53);
+      assert.equal(result.jobs,183);
+      assert.match(await page.locator('.page[data-page=jobs] h1').innerText(), /183$/);
       await page.locator('#global-search').fill('Beta');
       assert.equal(await page.locator('tbody tr:visible').count(),1);
       assert.match(await page.locator('tbody tr:visible').innerText(),/exit 3/);
       await page.locator('#global-search').fill('');
-      assert.equal(await page.locator('tbody tr:visible').count(),53);
+      assert.equal(await page.locator('tbody tr:visible').count(),183);
       await go('snippets');
       await page.getByText('Example',{exact:true}).first().waitFor();
       assert.equal(count('/api/snippets'),1);

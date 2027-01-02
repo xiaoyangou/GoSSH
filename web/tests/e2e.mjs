@@ -641,6 +641,15 @@ try {
       (await page.locator(".client-card").textContent()).includes("exec"),
     );
   });
+  await run("MCP shows host names and expands IDs and scopes on demand", async () => {
+    const card = page.locator(".client-card");
+    assert.equal(await card.locator("code").isVisible(), false);
+    assert.ok((await card.innerText()).includes(hosts[0].name));
+    await card.locator("summary").click();
+    assert.equal(await card.locator("code").innerText(), "client1");
+    assert.deepEqual(await card.locator(".scope-list .tag").allTextContents(), ["exec", "shell"]);
+    await card.locator("summary").click();
+  });
   await run("MCP hides revoked clients, keeps pending clients and clears stale cards", async () => {
     const endpoint = "**/api/oauth/clients";
     const clients = [
@@ -701,6 +710,11 @@ try {
   });
   await run("Theme change and English language preference", async () => {
     await page.locator(".nav-button[data-page=settings]").click();
+    const settings = page.locator(".page[data-page=settings]");
+    assert.doesNotMatch(await settings.innerText(), /CloudSSH|ChatGPT|Apache/i);
+    assert.equal(await settings.locator("textarea").isVisible(), false);
+    await settings.locator("summary").click();
+    assert.equal(await settings.locator("textarea").isVisible(), true);
     const selects = page.locator(".settings-grid select");
     await selects.nth(1).selectOption("light");
     assert.equal(

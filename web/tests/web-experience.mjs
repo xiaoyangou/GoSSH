@@ -61,6 +61,13 @@ try {
         json = { csrf_token: "fake" };
       }
       if (p === "/api/hosts") json = { hosts };
+      if (p === "/api/oauth/clients") {
+        json = { clients: [
+          { id: "client-".padEnd(48, "a"), name: "Codex", approved: true, hosts: ["*"],
+            scopes: ["hosts:read", "exec", "shell", "files:read", "files:write", "jobs", "tunnels", "offline_access"] },
+          { id: "client-".padEnd(48, "b"), name: "Desktop", hosts: ["0", "1"], scopes: ["exec"] },
+        ] };
+      }
       if (p === "/api/sessions") {
         if (route.request().method() === "POST") {
           posts.push(route.request().postDataJSON().host_id);
@@ -138,6 +145,25 @@ try {
         "false",
       );
     }
+    const go = async (key) => {
+      if (width < 700) await page.locator(".topbar .mobile-only").click();
+      await page.locator(".nav-button[data-page=" + key + "]").click();
+    };
+    const fits = async (key) => {
+      assert.ok(await page.locator(".page[data-page=" + key + "]").evaluate(
+        (n) => n.scrollWidth <= n.clientWidth,
+      ), key + " should fit at " + width);
+    };
+    await go("mcp");
+    await page.locator(".client-card summary").first().click();
+    await fits("mcp");
+    await snap("mcp");
+    await go("settings");
+    await fits("settings");
+    await snap("settings");
+    await page.locator(".custom-keys summary").click();
+    await fits("settings");
+    await go("workspace");
     await page.locator(".new-tab").click();
     assert.equal(await page.locator(".sidebar.mobile-open").count(), 0);
     await page.locator(".dialog input").fill("Tokyo");
@@ -152,7 +178,7 @@ try {
       "PASS",
       width,
       height,
-      "login, title, favorites, picker, navigation, quick connect",
+      "login, title, favorites, picker, navigation, quick connect, MCP, settings",
     );
     await page.close();
   }

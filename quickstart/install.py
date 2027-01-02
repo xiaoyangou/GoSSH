@@ -18,11 +18,11 @@ import sys
 import tempfile
 import time
 
-VERSION = '1.0.5'
+VERSION = '1.0.6'
 BASE = 'https://github.com/xiaoyangou/GoSSH/releases/download/v' + VERSION
 DIGEST = {
-    'amd64': 'a1c65dfefb126712b1a9fc371650d4f07e3eadc7cebc8dfb59925072de49a79f',
-    'arm64': '7eb58a518597ce6e59e1fc9edb1e3ac2d84a1c3ed4e30d4950783124f908a6f8',
+    'amd64': '6758bdfca3059c617433311d9102c950efdaeb95e5b46883eead652188d16dca',
+    'arm64': 'd994513e9a127cc6255841a9cf9f7825fda8e3b8f5774e2d493e14192d41b60e',
 }
 PASSWORD = Path('/root/gossh-initial-password')
 CONFIG = Path('/etc/cloudssh/config.json')

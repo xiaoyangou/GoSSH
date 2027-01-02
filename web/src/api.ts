@@ -62,7 +62,6 @@ export async function request<T = any>(
   }
   return body as T;
 }
-export const MAX_JOB_RECORDS = 128;
 
 export const api = {
   status: () => request("/api/auth/status"),
@@ -122,7 +121,13 @@ export const api = {
       }
       if (!result.truncated) return [...jobs.values()];
       const next = result.next_cursor;
-      if (!Number.isInteger(next) || next <= offset || next > MAX_JOB_RECORDS)
+      if (
+        !Array.isArray(entries) ||
+        !Number.isSafeInteger(next) ||
+        next <= offset ||
+        next !== offset + entries.length ||
+        (Number.isSafeInteger(result.total) && next >= result.total)
+      )
         throw new Error("Invalid jobs cursor");
       offset = next;
     }
