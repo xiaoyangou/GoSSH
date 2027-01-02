@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  <a href="#mcp">接入 MCP</a> · <a href="docs/user-guide.md">使用手册</a> · <a href="https://github.com/xiaoyangou/GoSSH/releases/tag/v1.0.6">v1.0.6</a> · <a href="https://github.com/xiaoyangou/GoSSH/blob/main/README.en.md">English</a>
+  <a href="#docker">Docker</a> · <a href="#mcp">接入 MCP</a> · <a href="docs/user-guide.md">使用手册</a> · <a href="https://github.com/xiaoyangou/GoSSH/releases/tag/v1.0.6">v1.0.6</a> · <a href="https://github.com/xiaoyangou/GoSSH/blob/main/README.en.md">English</a>
 </p>
 
 <p align="center">
@@ -74,6 +74,39 @@ quickstart/AI-DEPLOY.md
 **首次登录**时，请在服务器的私密终端中自行查看 `/root/gossh-initial-password`。将密码保存到密码管理器，确认能登录后删除该文件。
 
 脚本会识别架构、校验发行包、以非 root 账号启动服务并检查本机 MCP 端点。服务只监听 `127.0.0.1:8443`，公网访问还需配置 DNS、证书和同机 HTTPS 反向代理。
+
+<a id="docker"></a>
+
+## Docker 部署
+
+Linux 服务器需安装 Docker 和 Compose v2。将下方域名换成你的 HTTPS 域名。
+
+```bash
+(
+set -eu
+case "$(uname -m)" in
+  x86_64) arch=amd64 ;;
+  aarch64|arm64) arch=arm64 ;;
+  *) exit 1 ;;
+esac
+mkdir gossh-docker
+cd gossh-docker
+base=https://github.com/xiaoyangou/GoSSH/releases/download/v1.0.6-docker
+file=GoSSH-1.0.6-docker-$arch.tar.gz
+curl -fLO "$base/$file"
+curl -fLO "$base/$file.sha256"
+sha256sum -c "$file.sha256"
+tar -xzf "$file"
+docker load -i image.tar
+sed 's/ssh.example.com/ssh.your-domain.com/' config.example.json > config.json
+docker compose run --rm gossh init
+docker compose up -d
+)
+```
+
+首次运行按提示设置密码。用宿主机 HTTPS 反向代理转发至 `127.0.0.1:8443`。已有数据卷请跳过初始化。
+
+[Docker Release](https://github.com/xiaoyangou/GoSSH/releases/tag/v1.0.6-docker) · [Compose](https://github.com/xiaoyangou/GoSSH/blob/v1.0.6-docker/docker/README.md)
 
 <a id="download"></a>
 

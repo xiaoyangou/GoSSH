@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  <a href="#mcp">MCP setup</a> · <a href="docs/tool-schemas.json">Tools</a> · <a href="https://github.com/xiaoyangou/GoSSH/releases/tag/v1.0.6">v1.0.6</a> · <a href="README.md">简体中文</a>
+  <a href="#docker">Docker</a> · <a href="#mcp">MCP setup</a> · <a href="docs/tool-schemas.json">Tools</a> · <a href="https://github.com/xiaoyangou/GoSSH/releases/tag/v1.0.6">v1.0.6</a> · <a href="README.md">简体中文</a>
 </p>
 
 <p align="center">
@@ -76,6 +76,39 @@ and MCP separately.
 **First sign-in.** Retrieve the generated password privately from `/root/gossh-initial-password` on the server. Save it in your password manager, verify that you can sign in, then remove the file.
 
 The installer detects the CPU architecture, checks the release archive, starts the service as a dedicated non-root user and verifies local MCP discovery. GoSSH listens on `127.0.0.1:8443`. Public access requires DNS, a trusted certificate and an HTTPS reverse proxy on the same host.
+
+<a id="docker"></a>
+
+## Deploy with Docker
+
+Use Docker Engine and Compose v2 on Linux. Replace the example domain with your HTTPS hostname.
+
+```bash
+(
+set -eu
+case "$(uname -m)" in
+  x86_64) arch=amd64 ;;
+  aarch64|arm64) arch=arm64 ;;
+  *) exit 1 ;;
+esac
+mkdir gossh-docker
+cd gossh-docker
+base=https://github.com/xiaoyangou/GoSSH/releases/download/v1.0.6-docker
+file=GoSSH-1.0.6-docker-$arch.tar.gz
+curl -fLO "$base/$file"
+curl -fLO "$base/$file.sha256"
+sha256sum -c "$file.sha256"
+tar -xzf "$file"
+docker load -i image.tar
+sed 's/ssh.example.com/ssh.your-domain.com/' config.example.json > config.json
+docker compose run --rm gossh init
+docker compose up -d
+)
+```
+
+Set the password on first use. Proxy HTTPS to `127.0.0.1:8443` on the host. Skip initialization for an existing volume.
+
+[Docker Release](https://github.com/xiaoyangou/GoSSH/releases/tag/v1.0.6-docker) · [Compose](https://github.com/xiaoyangou/GoSSH/blob/v1.0.6-docker/docker/README.md)
 
 <a id="download"></a>
 

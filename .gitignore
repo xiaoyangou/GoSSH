@@ -11,3 +11,7 @@ __pycache__/
 /web/tests/results/
 /web/build-meta.json
 .DS_Store
+
+/docker/config.json
+/docker/image.tar
+/docker/GoSSH-*-docker-*.tar.gz
