@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  <a href="#mcp">MCP setup</a> · <a href="docs/tool-schemas.json">Tools</a> · <a href="https://github.com/xiaoyangou/GoSSH/releases/tag/v1.0.3">v1.0.3</a> · <a href="README.md">简体中文</a>
+  <a href="#mcp">MCP setup</a> · <a href="docs/tool-schemas.json">Tools</a> · <a href="https://github.com/xiaoyangou/GoSSH/releases/tag/v1.0.5">v1.0.5</a> · <a href="README.md">简体中文</a>
 </p>
 
 <p align="center">
@@ -56,9 +56,9 @@ In this example, System Monitor can list the Tokyo host and read files there. De
 Prepare a Linux server and a domain for HTTPS. Copy this prompt into an assistant that **already has shell access to the target**. Keep passwords and private keys out of the conversation.
 
 ```text
-Install GoSSH 1.0.3.
+Install GoSSH 1.0.5.
 Follow this GitHub guide
-xiaoyangou/GoSSH @ 5f70139
+xiaoyangou/GoSSH@v1.0.5
 quickstart/AI-DEPLOY.md
 
 Confirm the host, domain
@@ -71,7 +71,7 @@ Check local health, HTTPS
 and MCP separately.
 ```
 
-[Deployment guide in Chinese](https://github.com/xiaoyangou/GoSSH/blob/5f70139ba1bd2e49b2f513b20bb30a694e236ba8/quickstart/AI-DEPLOY.md) · [Installer](quickstart/install.py) · [Linux smoke test](https://github.com/xiaoyangou/GoSSH/actions/workflows/quickstart.yml)
+[Deployment guide in Chinese](https://github.com/xiaoyangou/GoSSH/blob/v1.0.5/quickstart/AI-DEPLOY.md) · [Installer](quickstart/install.py) · [Linux smoke test](https://github.com/xiaoyangou/GoSSH/actions/workflows/quickstart.yml)
 
 **First sign-in.** Retrieve the generated password privately from `/root/gossh-initial-password` on the server. Save it in your password manager, verify that you can sign in, then remove the file.
 
@@ -81,13 +81,13 @@ The installer detects the CPU architecture, checks the release archive, starts t
 
 ## Downloads
 
-**GoSSH 1.0.3** supports Linux with systemd and Alpine with OpenRC. Run `uname -m` to pick your archive and checksum. Both `aarch64` and `arm64` use the arm64 build. The release includes the web UI and SQLite. You can run it without Go, Node.js or an external database.
+**GoSSH 1.0.5** supports Linux with systemd and Alpine with OpenRC. Run `uname -m` to pick your archive and checksum. Both `aarch64` and `arm64` use the arm64 build. The release includes the web UI and SQLite. You can run it without Go, Node.js or an external database.
 
 | CPU | Archive | Check |
 | --- | --- | --- |
-| `x86_64` | [amd64](https://github.com/xiaoyangou/GoSSH/releases/download/v1.0.3/GoSSH-1.0.3-linux-amd64.tar.gz) | [SHA-256](https://github.com/xiaoyangou/GoSSH/releases/download/v1.0.3/GoSSH-1.0.3-linux-amd64.tar.gz.sha256) |
-| `aarch64` | [arm64](https://github.com/xiaoyangou/GoSSH/releases/download/v1.0.3/GoSSH-1.0.3-linux-arm64.tar.gz) | [SHA-256](https://github.com/xiaoyangou/GoSSH/releases/download/v1.0.3/GoSSH-1.0.3-linux-arm64.tar.gz.sha256) |
-| Any | [Source](https://github.com/xiaoyangou/GoSSH/releases/download/v1.0.3/GoSSH-1.0.3-source.tar.gz) | [SHA-256](https://github.com/xiaoyangou/GoSSH/releases/download/v1.0.3/GoSSH-1.0.3-source.tar.gz.sha256) |
+| `x86_64` | [amd64](https://github.com/xiaoyangou/GoSSH/releases/download/v1.0.5/GoSSH-1.0.5-linux-amd64.tar.gz) | [SHA-256](https://github.com/xiaoyangou/GoSSH/releases/download/v1.0.5/GoSSH-1.0.5-linux-amd64.tar.gz.sha256) |
+| `aarch64` | [arm64](https://github.com/xiaoyangou/GoSSH/releases/download/v1.0.5/GoSSH-1.0.5-linux-arm64.tar.gz) | [SHA-256](https://github.com/xiaoyangou/GoSSH/releases/download/v1.0.5/GoSSH-1.0.5-linux-arm64.tar.gz.sha256) |
+| Any | [Source](https://github.com/xiaoyangou/GoSSH/releases/download/v1.0.5/GoSSH-1.0.5-source.tar.gz) | [SHA-256](https://github.com/xiaoyangou/GoSSH/releases/download/v1.0.5/GoSSH-1.0.5-source.tar.gz.sha256) |
 
 <details>
 <summary><strong>Manual installation</strong> · Verify, initialize, configure TLS and start</summary>
@@ -98,7 +98,7 @@ Alpine users should first run `apk add bash coreutils musl-utils ca-certificates
 
 ```bash
 arch=amd64
-v=1.0.3
+v=1.0.5
 pkg=GoSSH-$v-linux-$arch
 file=$pkg.tar.gz
 sha256sum -c \
@@ -145,7 +145,7 @@ rc-update add cloudssh \
 rc-service cloudssh start
 ```
 
-Check that `/healthz` reports `ok` and version `1.0.3`. Sign in and verify each SSH host fingerprint through a trusted channel. Service and configuration paths retain the `cloudssh` name for compatibility. The command-line tools are `gossh` and `gosshctl`.
+Check that `/healthz` reports `ok` and version `1.0.5`. Sign in and verify each SSH host fingerprint through a trusted channel. Service and configuration paths retain the `cloudssh` name for compatibility. The command-line tools are `gossh` and `gosshctl`.
 
 </details>
 
@@ -204,7 +204,7 @@ The detailed guides are in Chinese.
 | Credentials and access control | [Security](docs/security.md) · [Architecture](docs/architecture.md) |
 | Build and validation | [Tests](tests/README.md) · [Verification](verification/RESULTS.md) · [Changelog](CHANGELOG.md) |
 
-Use Go 1.27.5 and run `bash scripts/build.sh` for an offline build. To reproduce release archives, check out `v1.0.3` and run `bash scripts/package.sh ../artifacts`. Remove private host details, credentials, tokens, transfer URLs and sensitive terminal output from bug reports.
+Use Go 1.27.5 and run `bash scripts/build.sh` for an offline build. To reproduce release archives, check out `v1.0.5` and run `bash scripts/package.sh ../artifacts`. Remove private host details, credentials, tokens, transfer URLs and sensitive terminal output from bug reports.
 
 GoSSH implements the gateway in Go. Parts of the web editor, terminal selection and clipboard handling were adapted from [CloudSSH by TanXin](https://github.com/newbietan/CloudSSH). The repository layout draws inspiration from [EdgeSSH](https://github.com/aozorae/EdgeSSH). See the [upstream inventory](docs/upstream.md) and [NOTICE](NOTICE).
 

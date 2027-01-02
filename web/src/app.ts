@@ -20,7 +20,7 @@ import {
   listData,
   badge,
 } from "./ui";
-import { TerminalWorkspace, SessionInfo } from "./terminal";
+import { TerminalWorkspace, SessionInfo, isActiveSession } from "./terminal";
 import { FileWorkspace } from "./files";
 import { copyTextToClipboard } from "./upstream/clipboard";
 
@@ -1237,7 +1237,7 @@ function renderSessions() {
     button(t("newSession"), hostPicker, "primary"),
   ]);
   const cards = el("div", "session-cards");
-  for (const s of sessions) {
+  for (const s of sessions.filter(isActiveSession)) {
     const card = el("article", "session-card");
     card.append(
       el(
@@ -1289,7 +1289,7 @@ function renderSessions() {
     card.append(actions);
     cards.append(card);
   }
-  if (!sessions.length) cards.append(el("p", "empty-small", t("none")));
+  if (!cards.childElementCount) cards.append(el("p", "empty-small", t("none")));
   page.append(cards);
 }
 
@@ -1716,7 +1716,9 @@ const scopeList = [
 ];
 async function renderMCP() {
   const page = pages.get("mcp")!;
-  const clients = listData(await api.clients(), "clients");
+  const clients = listData(await api.clients(), "clients").filter(
+    (client) => !client.revoked,
+  );
   if (currentPage !== "mcp") return;
   pageHeader(page, t("mcp"), [
     button(t("refresh"), renderMCP),
@@ -1750,7 +1752,7 @@ async function renderMCP() {
     const card = el("article", "client-card");
     card.append(
       el("h3", "", c.name || c.id),
-      badge(c.revoked ? "revoked" : c.approved ? "approved" : "pending"),
+      badge(c.approved ? "approved" : "pending"),
       el("code", "", c.id),
       el("p", "muted", (c.scopes || []).join(" · ") || "No scopes"),
       el(
@@ -1782,6 +1784,7 @@ async function renderMCP() {
     card.append(actions);
     grid.append(card);
   }
+  if (!clients.length) grid.append(el("p", "empty-small", t("none")));
   page.append(grid);
 }
 function clientDialog(client?: any) {

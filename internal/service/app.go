@@ -23,7 +23,7 @@ import (
 	"golang.org/x/sys/unix"
 )
 
-var Version = "1.0.3"
+var Version = "1.0.5"
 var Commit = "development"
 
 type App struct {

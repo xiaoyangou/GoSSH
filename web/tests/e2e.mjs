@@ -505,6 +505,32 @@ try {
     assert.equal(sessions.find((s) => s.id === "s1").state, "closed");
     assert.ok(wsControls.includes("close"));
   });
+  await run("Session cards hide terminal states but retain recoverable shells", async () => {
+    const count = sessions.length;
+    sessions.push(
+      { id: "lost1", state: "lost" },
+      { id: "failed1", status: "failed" },
+      { id: "lost2", status: "lost" },
+    );
+    const nav = page.locator(".nav-button[data-page=sessions]");
+    const view = page.locator(".page[data-page=sessions]");
+    try {
+      await nav.click();
+      await view.locator(".empty-small").waitFor();
+      assert.equal(await view.locator(".session-card").count(), 0);
+      sessions.push(
+        { id: "live", state: "connected" },
+        { id: "resume", state: "recoverable", tmux: true },
+        { id: "uncertain", state: "unknown" },
+      );
+      await view.getByRole("button", { name: "刷新", exact: true }).click();
+      await view.locator(".session-card").first().waitFor();
+      assert.deepEqual(await view.locator(".session-card code").allTextContents(),
+        ["live", "resume", "uncertain"]);
+    } finally {
+      sessions.splice(count);
+    }
+  });
   await run("Dual SFTP panes and hidden-file toggle", async () => {
     await page.locator(".nav-button[data-page=files]").click();
     await page.locator(".file-head select").first().selectOption("h1");
@@ -614,6 +640,29 @@ try {
     assert.ok(
       (await page.locator(".client-card").textContent()).includes("exec"),
     );
+  });
+  await run("MCP hides revoked clients, keeps pending clients and clears stale cards", async () => {
+    const endpoint = "**/api/oauth/clients";
+    const clients = [
+      { id: "old", revoked: true, approved: true },
+      { id: "valid", approved: true },
+      { id: "pending", approved: false },
+    ];
+    await page.route(endpoint, (r) => r.fulfill({ json: { clients } }));
+    const view = page.locator(".page[data-page=mcp]");
+    const refresh = view.getByRole("button", { name: "刷新", exact: true });
+    try {
+      await refresh.click();
+      await view.getByRole("heading", { name: "valid", exact: true }).waitFor();
+      assert.deepEqual(await view.locator(".client-card code").allTextContents(),
+        ["valid", "pending"]);
+      clients.splice(1);
+      await refresh.click();
+      await view.locator(".client-grid .empty-small").waitFor();
+      assert.equal(await view.locator(".client-card").count(), 0);
+    } finally {
+      await page.unroute(endpoint);
+    }
   });
   await run("PWA cache excludes credentials and dynamic state", async () => {
     await page.evaluate(async () => {

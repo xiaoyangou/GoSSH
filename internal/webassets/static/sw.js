@@ -1,5 +1,5 @@
 /* Only public code/assets are cached. Never API, HTML, credentials, files or terminal data. */
-const BUILD = "8538d249d627049e";
+const BUILD = "06d2e1c131ebf3c4";
 const CACHE = "gossh-public-" + BUILD;
 const versioned = (path) =>
   path === "/app.js" ||
