@@ -1,0 +1,30 @@
+name: gossh
+services:
+  gossh:
+    image: gossh:1.0.6
+    pull_policy: never
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    stop_grace_period: 25s
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,noexec,size=32m,mode=1777
+    ports:
+      - "127.0.0.1:8443:8443"
+    volumes:
+      - state:/state
+      - type: bind
+        source: ./config.json
+        target: /etc/cloudssh/config.json
+        read_only: true
+        bind:
+          create_host_path: false
+volumes:
+  state:
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 172.30.106.0/24
+          gateway: 172.30.106.1
